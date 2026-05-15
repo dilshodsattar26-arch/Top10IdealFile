@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>10-in-1 Super App</title>
+    <style>
+        body { margin: 0; background: #111; color: #fff; font-family: monospace; overflow: hidden; display: flex; flex-direction: column; height: 100vh; }
+        nav { padding: 10px; background: #222; display: flex; gap: 5px; overflow-x: auto; white-space: nowrap; }
+        button { background: #333; color: #fff; border: 1px solid #444; padding: 5px 10px; cursor: pointer; transition: 0.2s; }
+        button:hover, button.active { background: #0f0; color: #000; }
+        #stage { flex: 1; position: relative; display: flex; justify-content: center; align-items: center; }
+        canvas { display: block; }
+        .ui-text { font-size: 2rem; text-align: center; user-select: none; }
+    </style>
+</head>
+<body>
+<nav id="nav"></nav>
+<div id="stage"></div>
+
+<script>
+    const stage = document.getElementById('stage');
+    const nav = document.getElementById('nav');
+    let interval, animationFrame;
+    const apps = [
+        { name: "1. Soat", run: () => {
+            const d = document.createElement('div'); d.className='ui-text'; stage.appendChild(d);
+            interval = setInterval(() => d.innerText = new Date().toLocaleTimeString(), 1000);
+        }},
+        { name: "2. Rang", run: () => {
+            stage.style.background = '#222';
+            interval = setInterval(() => stage.style.background = `hsl(${Math.random()*360}, 50%, 20%)`, 500);
+        }},
+        { name: "3. Matrix", run: () => {
+            const c = document.createElement('canvas'); stage.appendChild(c); c.width=innerWidth; c.height=innerHeight;
+            const ctx = c.getContext('2d'); let y=0;
+            const draw = () => {
+                ctx.fillStyle='rgba(0,0,0,0.05)'; ctx.fillRect(0,0,c.width,c.height);
+                ctx.fillStyle='#0f0'; ctx.font='20px monospace';
+                for(let i=0; i<c.width/20; i++) { ctx.fillText(String.fromCharCode(0x30A0+Math.random()*96), i*20, y); }
+                y += 20; if(y>c.height) y=0;
+                animationFrame = requestAnimationFrame(draw);
+            }; draw();
+        }},
+        { name: "4. Clicker", run: () => {
+            let count=0; const b=document.createElement('button'); b.innerText='Bos: 0'; b.style.fontSize='2rem';
+            b.onclick = () => { count++; b.innerText=`Bos: ${count}`; b.style.transform=`scale(${1+count*0.01})`; };
+            stage.appendChild(b);
+        }},
+        { name: "5. Typewriter", run: () => {
+            const h = document.createElement('h1'); stage.appendChild(h); let txt="Salom Dunyo! ", i=0;
+            interval = setInterval(() => { h.innerText += txt[i%txt.length]; i++; }, 100);
+        }},
+        { name: "6. Bounce", run: () => {
+            const b = document.createElement('div'); 
+            Object.assign(b.style, { width:'50px', height:'50px', background:'red', borderRadius:'50%', position:'absolute' });
+            stage.appendChild(b); let x=0, y=0, dx=4, dy=4;
+            const anim = () => {
+                x+=dx; y+=dy; if(x>stage.clientWidth-50 || x<0) dx=-dx; if(y>stage.clientHeight-50 || y<0) dy=-dy;
+                b.style.left=x+'px'; b.style.top=y+'px';
+                animationFrame = requestAnimationFrame(anim);
+            }; anim();
+        }},
+        { name: "7. Gradient", run: () => {
+            stage.style.background = 'linear-gradient(45deg, #ff00cc, #333399)';
+            stage.innerHTML = "<h1 class='ui-text'>Chiroyli Fon</h1>";
+        }},
+        { name: "8. Noise", run: () => {
+            const c = document.createElement('canvas'); stage.appendChild(c); c.width=200; c.height=200;
+            const ctx = c.getContext('2d');
+            const draw = () => {
+                const id = ctx.createImageData(200,200);
+                for(let i=0; i<id.data.length; i+=4) { const v=Math.random()*255; id.data[i]=id.data[i+1]=id.data[i+2]=v; id.data[i+3]=255; }
+                ctx.putImageData(id,0,0);
+                animationFrame = requestAnimationFrame(draw);
+            }; draw();
+        }},
+        { name: "9. Cursor", run: () => {
+            stage.innerHTML = "<h1 class='ui-text'>Sichqoncha harakatini kuzat...</h1>";
+            window.onmousemove = (e) => {
+                const d = document.createElement('div');
+                Object.assign(d.style, { position:'fixed', left:e.clientX+'px', top:e.clientY+'px', width:'10px', height:'10px', background:'#0f0', borderRadius:'50%', pointerEvents:'none' });
+                document.body.appendChild(d); setTimeout(()=>d.remove(), 500);
+            };
+        }},
+        { name: "10. Reset", run: () => { location.reload(); } }
+    ];
+
+    apps.forEach((app, idx) => {
+        const btn = document.createElement('button'); btn.innerText = app.name;
+        btn.onclick = () => {
+            // Tozalash
+            stage.innerHTML = ''; clearInterval(interval); cancelAnimationFrame(animationFrame);
+            document.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+            btn.classList.add('active');
+            app.run();
+        };
+        nav.appendChild(btn);
+    });
+    // Birinchisini ishga tushirish
+    nav.firstChild.click();
+</script>
+</body>
+</html>
